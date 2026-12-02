@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>David Moon — Filmmaker & Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0a1416;
+    --ink: #efe9dc;
+    --ink-dim: rgba(239, 233, 220, .68);
+    --line: rgba(239, 233, 220, .22);
+    --lamp: #f0a43a;
+    --veil: rgba(8, 16, 18, .55);
+    --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+    --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-behavior: smooth; scroll-padding-top: calc(env(safe-area-inset-top, 0px) + 72px); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+
+  /* ---------- Background reel ---------- */
+  .stage { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--bg); }
+  .stage video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; opacity: 0; transition: opacity var(--fade, 1.4s) ease;
+  }
+  .stage video.on { opacity: 1; }
+  /* Shown only when no film files can be found (this preview) */
+  .leak {
+    position: absolute; inset: -20%;
+    background:
+      radial-gradient(40% 50% at 25% 35%, hsla(var(--hue, 28), 85%, 55%, .55), transparent 70%),
+      radial-gradient(45% 55% at 75% 65%, hsla(calc(var(--hue, 28) + 150), 60%, 40%, .55), transparent 70%),
+      radial-gradient(60% 60% at 50% 100%, hsla(calc(var(--hue, 28) + 40), 70%, 45%, .35), transparent 70%);
+    filter: blur(30px);
+    opacity: 0;
+    transition: opacity 1.2s ease;
+    animation: drift 22s ease-in-out infinite alternate;
+  }
+  body.noclips .leak { opacity: 1; }
+  .shapes { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+  body.noclips .shapes { opacity: 1; }
+  .shapes > * { position: absolute; }
+  .shapes .ring {
+    width: 78vmin; height: 78vmin; right: -14vmin; top: 8vh; border-radius: 50%;
+    border: 1.5px solid rgba(239,233,220,.55);
+    animation: breathe 14s ease-in-out infinite alternate;
+  }
+  .shapes .ring.small { width: 34vmin; height: 34vmin; right: 22vmin; top: 36vh; border-color: rgba(239,233,220,.3); animation-duration: 9s; animation-direction: alternate-reverse; }
+  .shapes .disc {
+    width: 20vmin; height: 20vmin; left: 12vw; top: 22vh; border-radius: 50%;
+    background: hsla(var(--hue, 28), 90%, 60%, .9); mix-blend-mode: screen;
+    transition: background 1.2s ease; animation: float 18s ease-in-out infinite alternate;
+  }
+  .shapes .bar { left: 0; right: 0; top: 62vh; height: 1px; background: rgba(239,233,220,.35); transform-origin: left center; transform: rotate(-7deg); }
+  .shapes .bar.v { left: 68vw; right: auto; top: 0; bottom: 0; width: 1px; height: auto; background: rgba(239,233,220,.25); transform: rotate(6deg); transform-origin: top center; }
+  .shapes .tri {
+    width: 30vmin; height: 30vmin; left: 42vw; bottom: -6vh;
+    background: rgba(239,233,220,.1); clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    animation: float 24s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes breathe { from { transform: scale(.92) translate3d(0,0,0); } to { transform: scale(1.08) translate3d(-3vmin, 2vmin, 0); } }
+  @keyframes float { from { transform: translate3d(0,0,0); } to { transform: translate3d(6vw, -5vh, 0); } }
+  .leak { transition: opacity 1.2s ease; }
+  @keyframes drift {
+    from { transform: translate3d(-4%, -2%, 0) scale(1); }
+    to   { transform: translate3d(4%, 3%, 0) scale(1.15); }
+  }
+  \g<1>.05; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .veil {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(8,16,18,.45) 0%, rgba(8,16,18,.06) 28%, rgba(8,16,18,.45) 100%);
+  }
+
+  /* ---------- Header ---------- */
+  header.top {
+    position: fixed; z-index: 10; left: 0; right: 0; top: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) clamp(20px, 4vw, 48px) 14px;
+    display: flex; justify-content: space-between; align-items: baseline; gap: 20px;
+  }
+  header.top .mark { font-family: var(--serif); font-size: 24px; text-decoration: none; letter-spacing: .01em; }
+  header.top .brand { display: flex; flex-direction: column; gap: 3px; }
+  header.top .tag { font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--lamp); }
+  header.top nav { display: flex; gap: clamp(16px, 3vw, 34px); font-size: 15px; font-weight: 500; }
+  header.top nav a { text-decoration: none; color: var(--ink-dim); transition: color .2s; }
+  header.top nav a:hover { color: var(--ink); }
+
+  /* ---------- Layout ---------- */
+  main { position: relative; z-index: 5; }
+  section { padding: 0 clamp(20px, 4vw, 48px); }
+
+  .hero {
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding-bottom: clamp(56px, 10vh, 110px);
+  }
+  .hero h1 {
+    margin: 0;
+    font-family: var(--serif); font-weight: 400;
+    font-size: clamp(64px, 15.5vw, 230px);
+    line-height: .88; letter-spacing: -.02em;
+    text-shadow: 0 2px 40px rgba(0,0,0,.35);
+  }
+  .hero { position: relative; }
+  .moon {
+    position: absolute; right: clamp(24px, 12vw, 190px); top: clamp(96px, 20vh, 220px);
+    width: clamp(110px, 24vmin, 300px); aspect-ratio: 1;
+    transform: rotate(-28deg);
+    animation: waxing 26s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .moon svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 26px rgba(240,164,58,.3)); }
+  .moon .dark { fill: rgba(239,233,220,.07); stroke: rgba(239,233,220,.3); stroke-width: 1; }
+  .moon path { fill: var(--ink); }
+  @keyframes waxing { from { transform: rotate(-34deg) translate3d(0,0,0); } to { transform: rotate(-18deg) translate3d(-2vw, 1.5vh, 0); } }
+  .hero h1 span { display: block; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+  .hero h1 span + span { padding-left: 1.1em; margin-top: -.12em; font-style: italic; color: transparent; -webkit-text-stroke: 1.5px var(--ink); text-shadow: none; }
+  .hero p.role { margin: clamp(22px, 4vh, 40px) 0 0 auto; font-size: clamp(17px, 1.6vw, 21px); color: var(--ink); max-width: 26ch; text-align: right; padding-right: 14px; border-right: 2px solid var(--lamp); }
+  .now {
+    margin-top: 28px; display: flex; align-items: center; gap: 12px;
+    font-size: 14px; color: var(--ink-dim);
+  }
+  .now i { width: 9px; height: 9px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 0 0 rgba(240,164,58,.6); animation: rec 2.4s infinite; }
+  @keyframes rec { 70% { box-shadow: 0 0 0 10px rgba(240,164,58,0); } 100% { box-shadow: 0 0 0 0 rgba(240,164,58,0); } }
+
+  .panel {
+    background: linear-gradient(to bottom, rgba(8,16,18,.30), rgba(8,16,18,.44) 12%, rgba(8,16,18,.44) 88%, rgba(8,16,18,.30));
+    text-shadow: 0 1px 14px rgba(0,0,0,.6);
+  }
+  .paper { text-shadow: none; }
+
+  /* ---------- Films ---------- */
+  .films { padding-top: clamp(48px, 8vh, 90px); padding-bottom: clamp(48px, 8vh, 90px); }
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; margin-bottom: 8px; }
+  h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 5vw, 56px); margin: 0; line-height: 1; }
+  .hint { color: var(--ink-dim); font-size: 14px; margin: 0; }
+
+  ul.list { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  ul.list li { border-bottom: 1px solid var(--line); }
+  ul.list li:nth-child(even) { margin-left: clamp(0px, 14vw, 220px); }
+  ul.list li:nth-child(3n) { margin-left: clamp(0px, 7vw, 110px); }
+  .row.active h3 { font-style: italic; }
+  .row {
+    display: grid; grid-template-columns: 1fr auto; gap: 8px 32px; align-items: baseline;
+    padding: 26px 4px; text-decoration: none; color: var(--ink-dim);
+    transition: color .25s, padding-left .25s;
+  }
+  .row:hover, .row:focus-visible, .row.active { color: var(--ink); padding-left: 16px; }
+  .row h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 5.6vw, 72px); line-height: 1; }
+  .row .meta { text-align: right; font-size: 15px; white-space: nowrap; }
+  .row .meta b { display: block; font-weight: 500; color: var(--ink); }
+  .row p { grid-column: 1 / -1; margin: 6px 0 0; max-width: 60ch; font-size: 16px; }
+  .row .go { color: var(--lamp); font-size: 14px; font-weight: 600; margin-top: 4px; grid-column: 1 / -1; }
+
+  /* ---------- About & Contact ---------- */
+  .about { padding-top: clamp(48px, 8vh, 90px); padding-bottom: clamp(48px, 8vh, 90px); }
+  .about-grid { display: grid; grid-template-columns: minmax(0, .55fr) minmax(0, 2fr); gap: clamp(28px, 6vw, 90px); }
+  .about p { margin: 0 0 1.1em; max-width: 62ch; font-size: 18px; }
+  .about p.lead { font-family: var(--serif); font-size: clamp(26px, 3vw, 36px); line-height: 1.2; max-width: 30ch; }
+  .craft { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 6px; color: var(--ink-dim); font-size: 15px; }
+  .craft b { color: var(--ink); font-weight: 500; }
+
+  .awards-h { margin: 38px 0 8px; font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--lamp); }
+  ul.awards { list-style: none; margin: 0; padding: 0; max-width: 62ch; border-top: 1px solid var(--line); }
+  ul.awards li { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.4; }
+  ul.awards li span:first-child { color: var(--ink); }
+  ul.awards .yr { white-space: nowrap; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+  .sub-h { margin: 0 0 14px; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.6vw, 34px); line-height: 1; color: var(--ink); }
+  .awards-col .sub-h { margin-top: 40px; }
+  .sub-row { display: flex; justify-content: space-between; align-items: baseline; width: 240px; max-width: 100%; margin: 40px 0 14px; }
+  .sub-row .sub-h { margin: 0; }
+  .sub-hint { font-size: 13px; color: var(--lamp); }
+  .about-grid > div:last-child { padding-left: clamp(0px, 3.5vw, 56px); }
+  @media (max-width: 720px) { .about-grid > div:last-child { padding-left: 0; } }
+  .awards-row { display: flex; gap: clamp(24px, 3vw, 44px); align-items: flex-start; }
+  .awards-col { flex: 1; min-width: 0; }
+  .about p.lead .by { display: block; margin-top: 14px; font-family: var(--sans); font-size: 14px; letter-spacing: .08em; color: var(--ink-dim); }
+  .resume-card { flex: none; width: 240px; margin-top: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: zoom-in; }
+  .resume-card .thumb { display: block; position: relative; width: 240px; height: 330px; overflow: hidden; border-radius: 6px; background: #f4efe4; box-shadow: 0 10px 40px rgba(0,0,0,.45); transition: transform .25s ease, box-shadow .25s ease; }
+  .resume-card:hover .thumb, .resume-card:focus-visible .thumb { transform: translateY(-4px); box-shadow: 0 16px 50px rgba(0,0,0,.55); }
+  .resume-card .thumb::after { content: ""; position: absolute; inset: auto 0 0 0; height: 70px; background: linear-gradient(to bottom, rgba(244,239,228,0), #f4efe4); }
+  .resume-card .thumb > span { position: absolute; top: 0; left: 0; width: 680px; transform: scale(.353); transform-origin: top left; }
+  .resume-card .cap { display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px; font-size: 14px; }
+  .resume-card .cap b { font-weight: 600; }
+  .resume-card .cap i { font-style: normal; color: var(--lamp); font-size: 13px; }
+  .paper { width: 100%; padding: 38px 42px 44px; background: #f4efe4; color: #1c1b19; font-family: var(--sans); font-size: 12.5px; line-height: 1.42; text-align: left; }
+  .resume-card .paper { width: 680px; }
+  .paper h4 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 34px; letter-spacing: .02em; line-height: 1; }
+  .paper .contact-line { margin: 6px 0 14px; color: #55524b; }
+  .paper h5 { margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #1c1b19; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .paper .item { margin-top: 8px; }
+  .paper .item .top { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
+  .paper .item .top span:last-child { font-weight: 400; white-space: nowrap; color: #55524b; }
+  .paper ul { margin: 3px 0 0; padding-left: 18px; }
+  .paper li { margin: 2px 0; }
+  dialog#resumeDlg { width: min(760px, 94vw); max-height: 92vh; padding: 0; border: 0; background: transparent; color: inherit; overflow: auto; border-radius: 8px; }
+  dialog#resumeDlg::backdrop { background: rgba(5, 10, 12, .78); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  dialog#resumeDlg .bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: flex-end; height: 0; }
+  dialog#resumeDlg .bar button { margin: 10px; height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(28,27,25,.3); background: rgba(244,239,228,.92); color: #1c1b19; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  dialog#resumeDlg .paper { font-size: 14px; padding: 48px 52px 56px; }
+  dialog#resumeDlg .paper h4 { font-size: 44px; }
+  @media (max-width: 900px) {
+    .awards-row { flex-direction: column; }
+    .resume-card { margin-top: 0; }
+  }
+  @media (max-width: 520px) { dialog#resumeDlg .paper { padding: 36px 22px 40px; font-size: 13px; } }
+  .contact { padding-top: clamp(56px, 10vh, 110px); padding-bottom: calc(clamp(56px, 10vh, 110px) + 40px); }
+  .contact h2 { font-size: clamp(44px, 9vw, 120px); line-height: .95; }
+  .contact h2 .shift { display: inline-block; margin-left: 1.2em; font-style: italic; color: transparent; -webkit-text-stroke: 1.2px var(--ink); }
+  .contact a.mail {
+    display: inline-block; margin-top: 28px;
+    font-family: var(--serif); font-size: clamp(24px, 4vw, 44px);
+    text-decoration: none; border-bottom: 2px solid var(--lamp); padding-bottom: 2px;
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 34px; font-size: 16px; }
+  .links a { color: var(--ink-dim); text-underline-offset: 4px; }
+  .links a:hover { color: var(--ink); }
+  footer { padding: 0 clamp(20px, 4vw, 48px) 28px; color: var(--ink-dim); font-size: 13px; }
+
+  /* Contacts: centered title, everything on one line, closes the page */
+  .contact { text-align: center; border-top: 1px solid var(--line); padding-top: clamp(56px, 9vh, 96px); padding-bottom: clamp(48px, 8vh, 80px); }
+  .contact h2 { margin: 0 0 clamp(28px, 5vh, 48px); font-size: clamp(40px, 7vw, 88px); line-height: 1; }
+  .contact .contact-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 18px clamp(28px, 4vw, 56px); }
+  .contact .contact-row a { color: var(--ink-dim); font-size: clamp(16px, 1.5vw, 19px); text-underline-offset: 5px; transition: color .2s; }
+  .contact .contact-row a:hover { color: var(--ink); }
+  .contact .contact-row a.mail { margin: 0; color: var(--ink); font-size: clamp(20px, 2.3vw, 30px); }
+  footer { text-align: center; padding-bottom: 28px; }
+
+  /* ---------- Controls ---------- */
+  .controls {
+    position: fixed; z-index: 10; right: clamp(16px, 3vw, 36px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+    display: flex; gap: 8px;
+  }
+  .controls button {
+    font: inherit; font-size: 14px; font-weight: 500; color: var(--ink);
+    background: rgba(8,16,18,.6); border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-radius: 999px; padding: 9px 16px; cursor: pointer; min-height: 40px;
+    transition: border-color .2s, background .2s;
+  }
+  .controls button:hover { border-color: var(--ink); }
+  body.noclips .controls button { display: none; }
+
+  .caption {
+    position: fixed; z-index: 10; left: clamp(20px, 4vw, 48px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+    font-size: 13px; color: var(--ink-dim); transition: opacity .4s; pointer-events: none;
+  }
+  .caption b { color: var(--ink); font-weight: 500; }
+
+  @media (max-width: 720px) {
+    .about-grid { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 1fr; }
+    .row .meta { text-align: left; }
+    .caption { display: none; }
+    header.top nav a:first-child { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leak, .now i, .moon, .shapes > * { animation: none; }
+    .stage video { transition: none; }
+  }
+  /* Name: inverts whatever is playing behind it */
+  a.mark { position: fixed; z-index: 11; left: clamp(20px, 4vw, 48px); top: calc(env(safe-area-inset-top, 0px) + 16px); font-family: var(--serif); font-size: clamp(28px, 3vw, 36px); line-height: 1.15; letter-spacing: .01em; color: #fff; text-decoration: none; mix-blend-mode: difference; transition: opacity .9s ease; }
+  header.top { align-items: flex-start; }
+  header.top .brand { padding-top: clamp(36px, 3.6vw, 44px); }
+  header.top nav { padding-top: 8px; }
+  body.immersive a.mark { opacity: 0; pointer-events: none; }
+  /* Immersive mode */
+  header.top, main, .caption, .controls, .veil { transition: opacity .9s ease; }
+  body.immersive header.top, body.immersive main, body.immersive .caption, body.immersive .controls { opacity: 0; pointer-events: none; }
+  body.immersive .veil { opacity: .3; }
+</style>
+</head>
+<body class="noclips">
+
+<div class="stage" aria-hidden="true">
+  <div class="leak"></div>
+  <div class="shapes"><div class="disc"></div><div class="ring"></div><div class="ring small"></div><div class="bar"></div><div class="bar v"></div><div class="tri"></div></div>
+  <div class="veil"></div>
+  <div class="grain"></div>
+</div>
+
+<a class="mark" href="#top">David Moon</a>
+
+<header class="top">
+  <div class="brand"><span class="tag">Filmmaker</span></div>
+  <nav aria-label="Primary">
+    <a href="#films">Productions</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="moon" aria-hidden="true"><svg viewBox="0 0 200 200"><circle class="dark" cx="100" cy="100" r="100"/><g id="moonLit"><path id="moonPath" d=""/></g></svg></div>
+    <h1><span>David</span><span>Moon</span></h1>
+    
+    <div class="now"><i></i><span>Now showing: selected work, playing behind this page</span></div>
+  </section>
+
+  <div class="panel">
+    <section class="films" id="films">
+      <div class="section-head">
+        <h2>Productions</h2>
+        <p class="hint">Hover a title to change the picture behind it.</p>
+      </div>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <section class="about" id="about">
+      <div class="about-grid">
+        <div>
+          <p class="lead">“Sometimes I dream, but you are my dream” <span class="by">-DIDI (2024)</span></p>
+          <div class="sub-row"><h3 class="sub-h">Resume</h3><span class="sub-hint">Click to enlarge</span></div>
+          <button type="button" class="resume-card" id="resumeBtn" aria-haspopup="dialog" aria-label="Open resume, full size">
+            <span class="thumb" aria-hidden="true"><span id="resumePreview"></span></span>
+          </button>
+        </div>
+        <div>
+          <p>I’m from Austin Texas and am majoring in RTF at The University of Texas at Austin. I specialize in anything from short form video content, to short films.</p>
+          <div class="awards-row">
+          <div class="awards-col">
+          <h3 class="sub-h">Awards &amp; Recognition</h3>
+          <ul class="awards">
+            <li><span>2nd Place: Leander ISD First Annual Student Film Festival, High School Narrative Story - Plot Twist</span><span class="yr">2025</span></li>
+            <li><span>ILPC 1st Place: Public Service Announcement, Cell Phone Policy</span><span class="yr">2025</span></li>
+            <li><span>Honorable Mention: Man on the Street - Division 1, Student Television Network - STN Convention 2025</span><span class="yr">2025</span></li>
+            <li><span>1st Place: Short Film - Division 1, Student Television Network Fall Frenzy</span><span class="yr">2025</span></li>
+            <li><span>Honorable Mention: Public Service Announcement - Division 1, Student Television Network - STN Nationals</span><span class="yr">2024</span></li>
+            <li><span>THSCA Academic All-State, Elite Team</span><span class="yr">2024</span></li>
+            <li><span>2nd Place: Public Service Announcement - Division II, Student Television Network - Spring Nationals</span><span class="yr">2024</span></li>
+            <li><span>National Finalist - Courageous Persuaders, Impaired Driving</span><span class="yr">2024</span></li>
+            <li><span>ILPC Broadcast Individual Achievement Awards, 3rd place, Sports Feature</span><span class="yr">2024</span></li>
+            <li><span>All American Film Festival 2024 Official Selection, Rekillection</span><span class="yr">2024</span></li>
+          </ul>
+          </div>
+        </div>
+          
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <h2>Contacts</h2>
+      <div class="contact-row">
+        <a class="mail" href="mailto:David.Moon.SY@gmail.com">David.Moon.SY@gmail.com</a>
+        <a href="https://www.youtube.com/@David_SY_Moon" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.instagram.com/M00NShine_Productions/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.linkedin.com/in/david-sy-moon/" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </section>
+
+    <footer>© <span id="yr"></span> David Moon</footer>
+  </div>
+</main>
+
+<template id="resumeTpl"><article class="paper">
+<h4>DAVID MOON</h4>
+<div class="contact-line">David.Moon.SY@gmail.com</div>
+<h5>Education</h5>
+<div class="item"><div class="top"><span>Bachelor of Science in Radio-Television-Film</span><span>Expected Graduation: May 2029</span></div>
+<div>The University of Texas at Austin, Moody College of Communication</div><div>Overall GPA: 3.85</div></div>
+<h5>Relevant Experience</h5>
+<div class="item"><div class="top"><span>Audio Video Production – Creator</span><span>September 2021 - May 2025</span></div><ul><li>Produced weekly YouTube videos informing students of important news, sports updates, and other important dates regarding school to more than 2000 students and faculty staff.</li><li>Filmed and edited weekly sports edit videos using Canon equipment and Premiere Pro, highlighting key moments, outcomes, and player interviews to deliver an engaging experience for the audience.</li></ul></div>
+<div class="item"><div class="top"><span>Public Broadcasting Service NewsHour Student Reporting Labs – Student Participant</span><span>July 2024</span></div><ul><li>Received training from official PBS editors and collaborated on a group video regarding a political leader, demonstrating skills in efficient camera use, editing, and storytelling.</li><li>Received training from PBS editors and collaborated on a video to practice skills in camera use, editing, and storytelling, ultimately being published on the official PBS website and social media.</li></ul></div>
+<h5>Leadership Experience</h5>
+<div class="item"><div class="top"><span>Austin Film Festival Volunteer – Galaxy Theater Volunteer</span><span>October 2024</span></div><ul><li>Organized tickets and arranged seating for Austin Film Festival participants, providing a smooth workflow throughout the theater and among the volunteers for over 500 movie-watchers.</li><li>Systematized crowd lines and clean-up management, allowing participants to have an enjoyable movie-watching experience and a smooth workflow with other employees.</li></ul></div>
+<h5>Work History</h5>
+<div class="item"><div class="top"><span>Texas Studios – Camera Operator</span><span>August 2026 - Present</span></div><ul><li>Operate broadcast cameras capturing real-time footage of collegiate athletic events, ensuring proper framing and smooth video quality for the live broadcast for more than 100,000 viewers.</li><li>Collaborate with directors, producers, and the production crew to execute multi-camera setups, as well as follow shot calls during real-time broadcasts.</li></ul></div>
+<div class="item"><div class="top"><span>SMC Media – Editor</span><span>December 2025 - February 2026</span></div><ul><li>Manage various clients to produce multiple deliverables per week, following a system to ensure proper communication with content managers and content strategists through platforms like Slack and Trello.</li><li>Edit using Adobe Premiere Pro, creating short-form videos and incorporating trending editing styles to adapt to social media trends and keep viewers engaged.</li></ul></div>
+<div class="item"><div class="top"><span>Jumbotron Operator of Leander Independent School District Football Games – Tricaster</span><span>Aug - Dec 2023</span></div><ul><li>Demonstrated strong leadership by assisting camera operators and graphic operators to ensure exceptional game footage and advertisements.</li><li>Communicated with coworkers to produce gameplay viewed on the jumbotron and cued precise video and graphic cuts to maximize interaction with the audience.</li></ul></div>
+<h5>Honors and Awards</h5>
+<ul>
+<li>1st Place: Short Film - Division 1, Student Television Network Fall Frenzy 2025</li>
+<li>THSCA Academic All-State, Elite Team 2024</li>
+<li>National Finalist - Courageous Persuaders, Impaired Driving 2024</li>
+<li>All American Film Festival 2024 Official Selection, Rekillection 2024</li>
+</ul>
+<h5>Skills, Languages, and Certifications</h5>
+<ul>
+<li><b>Skills:</b> Canon and Sony Camera Operation, Studio and Field Production, Video Editing and Storytelling, Public Speaking and Presentation, Food Handling, Social Media Content Strategy</li>
+<li><b>Languages:</b> Korean</li>
+<li><b>Certifications:</b> Adobe Premiere Pro</li>
+</ul>
+</article></template>
+
+<dialog id="resumeDlg" aria-label="Resume">
+  <div class="bar"><button type="button" id="resumeClose">Close</button></div>
+  <div id="resumeFull"></div>
+</dialog>
+
+<p class="caption" id="caption" aria-live="polite"></p>
+<div class="controls">
+  <button id="pauseBtn" type="button" aria-pressed="false">Pause</button>
+  <button id="soundBtn" type="button" aria-pressed="false">Sound off</button>
+</div>
+
+<script>
+/* ===========================================================
+   EDIT THIS LIST. One entry per film / clip.
+   src:   path to your MP4 (relative to this page), e.g. "films/sunday.mp4"
+   hue:   only used for the placeholder glow while no videos are loaded
+   link:  where the title should go (Vimeo, YouTube, etc.). Leave "" for no link.
+   =========================================================== */
+const FILMS = [
+  { title: "COMESTIBLE", year: "", role: "Director, Editor", blurb: "When two desperate, broke college teens get ghosted by their dealer, they take some mystery gummies from a stranger, but when the gummies seem harmless, their other roommate eats the rest and pays the price.", src: "films/film-11.mp4", link: "https://youtu.be/57LIWr44Gqs", hue: 120 },
+  { title: "Be Present", year: "2026", role: "Director, Editor", blurb: "A UT Austin 304D short film Featuring Blake Schallmo and Lily Gottfried", src: "films/film-01.mp4", link: "https://youtu.be/b4--a0uJjCI", hue: 28 },
+  { title: "LOST", year: "2026", role: "Director, Cinematographer, Editor", blurb: "A UT Austin RTF 304D film Adaptation project. Adapt a script and create your own film.", src: "films/film-02.mp4", link: "https://youtu.be/0EM0wgAEUDs", hue: 200 },
+  { title: "Rouse Football Edit (MJ)", year: "2025", role: "Cinematographer, Editor", blurb: "", src: "films/film-03.mp4", link: "https://youtu.be/atPCpCSUVqY", hue: 330 },
+  { title: "Rouse Football Edit", year: "2025", role: "Cinematographer, Editor", blurb: "", src: "films/film-04.mp4", link: "https://youtu.be/I1tNoUdtLf0", hue: 95 },
+  { title: "REFLECTION", year: "2026", role: "Director, Cinematographer, Editor", blurb: "", src: "films/film-05.mp4", link: "https://youtu.be/CqjtpqVPEPs", hue: 260 },
+  { title: "PLOT TWIST", year: "2025", role: "Actor, Editor", blurb: "Student Television Network (STN) Fall Frenzy 1st Place. 1st Place: Short Film - Division 1, Student Television Network Fall Frenzy", src: "films/film-06.mp4", link: "https://youtu.be/hemI5Lho7i0", hue: 10 },
+  { title: "REKILLECTION", year: "2024", role: "Cinematographer, Actor, Editor", blurb: "Student Short Film. All American Film Festival 2024 Official Selection. Cameron Cooke, Jonas Lerway, Ranger Lerway, David Moon", src: "films/film-07.mp4", link: "https://youtu.be/JilgELmi1cM", hue: 170 },
+  { title: "MAN ON THE STREET", year: "2025", role: "Editor", blurb: "Honorable Mention in STN Convention Tampa 2025", src: "films/film-08.mp4", link: "https://youtu.be/7kwDDFx6vws", hue: 50 },
+  { title: "Impaired Driving PSA", year: "2024", role: "Cinematographer, Editor", blurb: "2nd Place: Public Service Announcement - Division II, Student Television Network - Spring Nationals. National Finalist - Courageous Persuaders, Impaired Driving", src: "films/film-09.mp4", link: "https://youtu.be/xSGNSJdPSdk", hue: 300 },
+  { title: "Small Choice, Big Difference", year: "2024", role: "Editor", blurb: "Honorable Mention: Public Service Announcement - Division 1, Student Television Network - STN Nationals", src: "films/film-10.mp4", link: "https://youtu.be/oqWTx-D3MH8", hue: 220 }
+];
+const MAX_CLIP_SECONDS = 36;   // clips play to the end; this only cuts off anything longer
+/* =========================================================== */
+
+const body = document.body;
+const list = document.getElementById("list");
+const caption = document.getElementById("caption");
+const stage = document.querySelector(".stage");
+const saveData = !!(navigator.connection && navigator.connection.saveData);
+/* One video per film, all created up front so hovering switches instantly */
+const vids = FILMS.map((f, i) => {
+  const v = document.createElement("video");
+  v.muted = true; v.playsInline = true; v.setAttribute("playsinline", "");
+  v.preload = i < 2 ? "auto" : "metadata";
+  v.src = f.src;
+  v.addEventListener("error", () => onFail(i));
+  v.addEventListener("ended", () => {
+    if (current !== i) return;
+    if (!locked) advance(); else { v.currentTime = 0; v.play().catch(() => {}); }
+  });
+  stage.insertBefore(v, stage.querySelector(".veil"));
+  return v;
+});
+/* Once the page has settled, quietly buffer the rest of the clips */
+window.addEventListener("load", () => setTimeout(() => {
+  if (saveData) return;
+  vids.forEach(v => { if (v.preload !== "auto") v.preload = "auto"; });
+}, 1200));
+const pauseBtn = document.getElementById("pauseBtn");
+const soundBtn = document.getElementById("soundBtn");
+document.getElementById("yr").textContent = new Date().getFullYear();
+
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const failed = new Set();
+let current = -1, locked = false, paused = reduceMotion, sound = false, timer = null;
+
+/* Build the film list */
+FILMS.forEach((f, i) => {
+  const li = document.createElement("li");
+  const a = document.createElement(f.link ? "a" : "div");
+  a.className = "row";
+  if (f.link) { a.href = f.link; a.target = "_blank"; a.rel = "noopener"; } else { a.tabIndex = 0; }
+  a.dataset.i = i;
+  const h3 = document.createElement("h3"); h3.textContent = f.title; a.appendChild(h3);
+  if (f.role || f.year) {
+    const meta = document.createElement("div"); meta.className = "meta";
+    if (f.role) { const b = document.createElement("b"); b.textContent = f.role; meta.appendChild(b); }
+    if (f.year) { const sp = document.createElement("span"); sp.textContent = f.year; meta.appendChild(sp); }
+    a.appendChild(meta);
+  }
+  if (f.blurb) { const p = document.createElement("p"); p.textContent = f.blurb; a.appendChild(p); }
+  if (f.link) { const go = document.createElement("span"); go.className = "go"; go.textContent = "Watch the film"; a.appendChild(go); }
+  a.addEventListener("pointerenter", () => { locked = true; show(i); });
+  a.addEventListener("pointerleave", () => { locked = false; });
+  a.addEventListener("focus", () => { locked = true; show(i); });
+  a.addEventListener("blur", () => { locked = false; });
+  li.appendChild(a);
+  list.appendChild(li);
+});
+const rows = [...list.querySelectorAll(".row")];
+
+function markActive(i) {
+  rows.forEach((r, k) => r.classList.toggle("active", k === i));
+  const f = FILMS[i];
+  caption.innerHTML = `Playing: <b></b>`;
+  caption.querySelector("b").textContent = f.title + (f.year ? " (" + f.year + ")" : "");
+  document.documentElement.style.setProperty("--hue", f.hue);
+  body.style.setProperty("--hue", f.hue);
+  document.querySelector(".leak").style.setProperty("--hue", f.hue);
+}
+
+function nextPlayable(from, step = 1) {
+  for (let n = 1; n <= FILMS.length; n++) {
+    const k = (from + step * n + FILMS.length * 2) % FILMS.length;
+    if (!failed.has(k)) return k;
+  }
+  return -1;
+}
+
+function show(i) {
+  if (i === current) return;
+  markActive(i);
+  clearTimeout(timer);
+  current = i;
+  if (failed.has(i)) return;
+  const v = vids[i];
+  const needsLoad = v.preload !== "auto" && v.readyState < 2;
+  stage.style.setProperty("--fade", locked ? ".4s" : "1.4s");   // quick when you hover, slow when it advances itself
+  v.preload = "auto";
+  v.muted = !sound;
+  const ready = v.readyState >= 2;
+  const reveal = () => {
+    if (current !== i) return;
+    try { if (v.currentTime > 0.1) v.currentTime = 0; } catch (e) {}
+    vids.forEach((o, k) => { if (k !== i) o.classList.remove("on"); });
+    v.classList.add("on");
+    body.classList.remove("noclips");
+    if (!paused) v.play().catch(() => {});
+    setTimeout(() => vids.forEach((o, k) => { if (k !== current) o.pause(); }), 1600);
+    if (!locked && !paused) timer = setTimeout(advance, MAX_CLIP_SECONDS * 1000);
+    noteVideoPlaying();
+  };
+  if (ready) reveal();
+  else { v.addEventListener("loadeddata", reveal, { once: true }); if (needsLoad) v.load(); }
+}
+
+function onFail(i) {
+  failed.add(i);
+  if (failed.size >= FILMS.length) {
+    body.classList.add("noclips");      // no files found: show the placeholder glow
+    vids.forEach(v => v.classList.remove("on"));
+    return;
+  }
+  if (current === i && !locked) advance();
+}
+
+function advance() {
+  const k = nextPlayable(current);
+  if (k >= 0) show(k);
+}
+
+/* Controls */
+pauseBtn.addEventListener("click", () => {
+  paused = !paused;
+  pauseBtn.textContent = paused ? "Play" : "Pause";
+  pauseBtn.setAttribute("aria-pressed", String(paused));
+  const v = vids[current];
+  if (!v) return;
+  if (paused) { v.pause(); clearTimeout(timer); }
+  else { v.play().catch(() => {}); timer = setTimeout(advance, MAX_CLIP_SECONDS * 1000); }
+});
+soundBtn.addEventListener("click", () => {
+  sound = !sound;
+  vids.forEach(v => v.muted = !sound);
+  soundBtn.textContent = sound ? "Sound on" : "Sound off";
+  soundBtn.setAttribute("aria-pressed", String(sound));
+  if (sound && !paused && vids[current]) vids[current].play().catch(() => {});
+});
+if (reduceMotion) { pauseBtn.textContent = "Play"; pauseBtn.setAttribute("aria-pressed", "true"); }
+
+/* Pause when the tab is hidden */
+document.addEventListener("visibilitychange", () => {
+  const v = vids[current];
+  if (!v) return;
+  if (document.hidden) v.pause(); else if (!paused) v.play().catch(() => {});
+});
+
+
+/* Immersive mode: while a film plays, the text fades away; any movement brings it back */
+const IDLE_MS = 3000;
+let idleTimer = null;
+const dlgEl = document.getElementById("resumeDlg");
+function goImmersive() {
+  if (body.classList.contains("noclips") || paused || document.hidden || dlgEl.open) return;
+  body.classList.add("immersive");
+}
+function noteVideoPlaying() { clearTimeout(idleTimer); idleTimer = setTimeout(goImmersive, IDLE_MS); }
+function wake() { body.classList.remove("immersive"); noteVideoPlaying(); }
+["mousemove", "pointerdown", "touchstart", "keydown", "wheel", "scroll"].forEach(ev => window.addEventListener(ev, wake, { passive: true }));
+
+/* Moon phases: new, crescent, half, gibbous, full, then back again */
+(function () {
+  const path = document.getElementById("moonPath");
+  const lit = document.getElementById("moonLit");
+  const CYCLE = 28000;               // milliseconds for one full lunar cycle
+  function draw(p) {                 // p: 0 = new moon, 0.5 = full moon, 1 = new moon again
+    const waning = p > 0.5;
+    const q = waning ? 1 - p : p;
+    const k = Math.cos(2 * Math.PI * q);   // 1 at new, 0 at half, -1 at full
+    const rx = Math.abs(k) * 100;
+    const sweep = k < 0 ? 1 : 0;
+    path.setAttribute("d", "M100 0 A100 100 0 0 1 100 200 A" + rx.toFixed(2) + " 100 0 0 " + sweep + " 100 0 Z");
+    lit.setAttribute("transform", waning ? "translate(200 0) scale(-1 1)" : "");
+  }
+  if (reduceMotion) { draw(0.18); return; }
+  function tick(t) {
+    draw(((t / CYCLE) + 0.12) % 1);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+/* Resume: small card next to the awards, opens full size when clicked */
+(function () {
+  const tpl = document.getElementById("resumeTpl");
+  const dlg = document.getElementById("resumeDlg");
+  document.getElementById("resumePreview").appendChild(tpl.content.cloneNode(true));
+  document.getElementById("resumeFull").appendChild(tpl.content.cloneNode(true));
+  document.getElementById("resumeBtn").addEventListener("click", () => {
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    dlg.scrollTop = 0;
+  });
+  document.getElementById("resumeClose").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+})();
+
+/* Start */
+show(0);
+/* In the placeholder preview, still cycle the glow colour so the layout feels alive */
+setInterval(() => {
+  if (body.classList.contains("noclips") && !locked && !paused) {
+    const next = (Math.max(current, 0) + 1) % FILMS.length;
+    current = -1; show(next);
+  }
+}, 9000);
+</script>
+</body>
+</html>
